@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A quick overview of project ownership, status, activity, and priority.">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="dashboard-header">
+        <p class="eyebrow">Team overview</p>
+        <h1>Project Pulse</h1>
+        <p class="dashboard-intro">A clear snapshot of what the team is building and where help is needed.</p>
+      </header>
+
+      <section class="project-section" aria-labelledby="projects-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">The work in motion</p>
+            <h2 id="projects-heading">Projects</h2>
+          </div>
+          <p id="project-count" class="project-count" aria-live="polite"></p>
+        </div>
+
+        <p id="project-state" class="project-state" role="status" aria-live="polite">Loading project data…</p>
+        <div id="project-list" class="project-list" aria-busy="true"></div>
+      </section>
+    </main>
+
+    <script>
+      const stateElement = document.querySelector("#project-state");
+      const projectList = document.querySelector("#project-list");
+      const projectCount = document.querySelector("#project-count");
+      const requiredFields = ["name", "owner", "status", "recentActivity", "priority"];
+
+      function showError(message) {
+        stateElement.textContent = message;
+        stateElement.classList.add("error-state");
+        projectList.replaceChildren();
+        projectCount.textContent = "";
+      }
+
+      function createField(label, value, className) {
+        const wrapper = document.createElement("div");
+        wrapper.className = className;
+
+        const fieldLabel = document.createElement("dt");
+        fieldLabel.textContent = label;
+        const fieldValue = document.createElement("dd");
+        fieldValue.textContent = value;
+
+        wrapper.append(fieldLabel, fieldValue);
+        return wrapper;
+      }
+
+      function createProjectCard(project) {
+        const card = document.createElement("article");
+        card.className = "project-card";
+
+        const heading = document.createElement("h3");
+        heading.className = "project-name";
+        heading.textContent = project.name;
+
+        const owner = document.createElement("p");
+        owner.className = "project-owner";
+        owner.textContent = `Owned by ${project.owner}`;
+
+        const details = document.createElement("dl");
+        details.className = "project-details";
+        details.append(
+          createField("Status", project.status, "project-status"),
+          createField("Recent activity", project.recentActivity, "project-activity"),
+          createField("Priority", project.priority, "project-priority")
+        );
+
+        if (typeof project.summary === "string" && project.summary.trim()) {
+          const summary = document.createElement("p");
+          summary.className = "project-summary";
+          summary.textContent = project.summary;
+          card.append(heading, owner, summary, details);
+        } else {
+          card.append(heading, owner, details);
+        }
+
+        return card;
+      }
+
+      async function loadProjects() {
+        try {
+          const response = await fetch("project-data.json");
+          if (!response.ok) {
+            throw new Error(`The project data request failed (${response.status}).`);
+          }
+
+          const data = await response.json();
+          if (!data || !Array.isArray(data.projects)) {
+            throw new Error("Project data must contain a projects array.");
+          }
+          if (data.projects.length === 0) {
+            stateElement.textContent = "No projects to show yet.";
+            projectCount.textContent = "0 projects";
+            return;
+          }
+
+          const invalidProject = data.projects.find((project) =>
+            !project || requiredFields.some((field) =>
+              typeof project[field] !== "string" || !project[field].trim()
+            )
+          );
+          if (invalidProject) {
+            throw new Error("A project is missing a required name, owner, status, activity, or priority value.");
+          }
+
+          const cards = data.projects.map(createProjectCard);
+          projectList.replaceChildren(...cards);
+          projectCount.textContent = `${cards.length} ${cards.length === 1 ? "project" : "projects"}`;
+          stateElement.textContent = "";
+        } catch (error) {
+          showError(`Unable to load project data. ${error.message}`);
+        } finally {
+          projectList.setAttribute("aria-busy", "false");
+        }
+      }
+
+      loadProjects();
+    </script>
+  </body>
+</html>

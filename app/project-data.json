@@ -1,0 +1,36 @@
+{
+  "projects": [
+    {
+      "name": "Contributor Onboarding",
+      "owner": "Mona Patel",
+      "status": "Active",
+      "recentActivity": "Published the first draft of the contributor quick-start guide.",
+      "priority": "High",
+      "summary": "Make it easier for new contributors to find their first useful task."
+    },
+    {
+      "name": "Workspace Refresh",
+      "owner": "Jordan Lee",
+      "status": "At Risk",
+      "recentActivity": "The accessibility review surfaced two issues to resolve before release.",
+      "priority": "High",
+      "summary": "Polish the shared workspace experience ahead of the next release."
+    },
+    {
+      "name": "Team Metrics",
+      "owner": "Avery Chen",
+      "status": "Planning",
+      "recentActivity": "Collected feedback on the initial set of team health indicators.",
+      "priority": "Medium",
+      "summary": "Give the team a lightweight view of progress and collaboration."
+    },
+    {
+      "name": "Release Notes Archive",
+      "owner": "Sam Rivera",
+      "status": "Completed",
+      "recentActivity": "Moved the historical release notes into the searchable archive.",
+      "priority": "Low",
+      "summary": "Preserve past release updates in one easy-to-search place."
+    }
+  ]
+}
